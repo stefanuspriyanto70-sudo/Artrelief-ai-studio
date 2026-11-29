@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e293b" />
+  <title>ArtRelief AI Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <div class="max-w-3xl mx-auto p-4 pb-20">
+    <!-- Header -->
+    <header class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl font-bold text-amber-400">ArtRelief AI Studio</h1>
+          <p class="text-xs text-slate-400">Kalkulator Material, Skala, Pengawas Foto & Konsultan Relief/Wisata</p>
+        </div>
+        <button onclick="bukaModalApi()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 rounded-xl">
+          Atur API Key
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigasi Tab -->
+    <nav class="grid grid-cols-3 gap-2 mb-4">
+      <button id="tab-rab" onclick="pindahTab('rab')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 text-slate-950">
+        Kalkulator & Skala
+      </button>
+      <button id="tab-mentor" onclick="pindahTab('mentor')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800">
+        AI Mentor Foto
+      </button>
+      <button id="tab-chat" onclick="pindahTab('chat')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800">
+        Konsultan AI
+      </button>
+    </nav>
+
+    <!-- PANEL 1: KALKULATOR MATERIAL & SKALA -->
+    <section id="panel-rab" class="space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <h2 class="font-bold text-base text-amber-300">Input Dimensi & Jenis Relief / Wisata</h2>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Jenis Pekerjaan</label>
+          <select id="jenisProyek" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm">
+            <option value="tebing">Tebing Relief & Kandang / Petting Zoo</option>
+            <option value="airterjun">Air Terjun Buatan & Kolam Edukasi</option>
+            <option value="pohon">Pohon Buatan & Area Playground</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Panjang (m)</label>
+            <input id="panjang" type="number" step="0.1" value="6" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Lebar / Tebal (m)</label>
+            <input id="lebar" type="number" step="0.1" value="1.5" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Tinggi (m)</label>
+            <input id="tinggi" type="number" step="0.1" value="3.4" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Faktor Kontur / Tekstur</label>
+            <select id="faktorKontur" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm">
+              <option value="1.25">Standar (1.25x)</option>
+              <option value="1.45" selected>Asimetris & Berlapis (1.45x)</option>
+              <option value="1.7">Sangat Berongga / Tebing Dalam (1.7x)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Semen per m2 Efektif (Sak)</label>
+            <input id="semenPerM2" type="number" step="0.05" value="0.35" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm" />
+          </div>
+        </div>
+
+        <button onclick="hitungMaterial()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-sm">
+          Hitung Estimasi Material & Skala
+        </button>
+      </div>
+
+      <div id="hasilRab" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <p class="text-sm text-slate-400">Tekan tombol <strong>Hitung Estimasi Material & Skala</strong> untuk melihat hasil.</p>
+      </div>
+    </section>
+
+    <!-- PANEL 2: AI MENTOR FOTO LAPANGAN -->
+    <section id="panel-mentor" class="hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <h2 class="font-bold text-base text-amber-300">Pengawas & Kritik Hasil Kerja (Foto HP)</h2>
+        <p class="text-xs text-slate-400">Ambil foto atau pilih gambar hasil rangka, kamprotan, pahatan, atau pewarnaan relief/patung/layout.</p>
+
+        <input id="inputFoto" type="file" accept="image/*" capture="environment" onchange="previewFoto(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-slate-800 file:text-amber-300" />
+
+        <img id="imgPreview" class="hidden w-full max-h-64 object-cover rounded-xl border border-slate-700" alt="Pratinjau foto" />
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Tahap Pekerjaan</label>
+          <select id="tahapKerja" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm">
+            <option>Rangka Besi & Kawat</option>
+            <option>Kamprotan / Adonan Dasar</option>
+            <option>Pahatan Tekstur & Bentuk</option>
+            <option selected>Pengecatan, Shading & Finishing</option>
+            <option>Layout / Denah Area Wisata</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Catatan / Hal yang Ingin Dievaluasi</label>
+          <textarea id="catatanFoto" rows="2" placeholder="Contoh: Cek kesan alami tebing, gradasi warna, dan keamanan area anak..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm"></textarea>
+        </div>
+
+        <button onclick="analisisFotoAI()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-sm">
+          Minta Kritik & Saran AI
+        </button>
+      </div>
+
+      <div id="hasilMentor" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-sm whitespace-pre-line text-slate-200">
+        Hasil penilaian, kritik bagian kaku/kurang alami, dan saran finishing akan tampil di sini.
+      </div>
+    </section>
+
+    <!-- PANEL 3: KONSULTAN TANYA JAWAB AI -->
+    <section id="panel-chat" class="hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <h2 class="font-bold text-base text-amber-300">Konsultan Teknis Relief, Patung & Wisata Edukasi</h2>
+        <div id="riwayatChat" class="space-y-2 max-h-80 overflow-y-auto pr-1 text-sm">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-slate-300">
+            Halo! Tanyakan apa saja soal takaran adonan anti-retak, teknik shading berlapis, sirkulasi air terjun, layout petting zoo/playground, atau keamanan area wisata.
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="pesanChat" type="text" placeholder="Tulis pertanyaan teknis di sini..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" onkeydown="if(event.key==='Enter') kirimChatAI()" />
+          <button onclick="kirimChatAI()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-sm">
+            Kirim
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL API KEY -->
+  <div id="modalApi" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 w-full max-w-md space-y-3">
+      <h3 class="font-bold text-base text-amber-300">Simpan Gemini API Key di HP</h3>
+      <p class="text-xs text-slate-400">Kunci disimpan lokal di browser HP kamu (`localStorage`) agar fitur AI Mentor & Konsultan aktif.</p>
+      <input id="inputApiKey" type="password" placeholder="Tempel API Key (AIza...)" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm" />
+      <div class="flex justify-end gap-2">
+        <button onclick="tutupModalApi()" class="px-3 py-2 rounded-xl text-xs bg-slate-800">Batal</button>
+        <button onclick="simpanApiKey()" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const INSTRUKSI_AHLI = `Kamu adalah konsultan ahli seniman relief tebing buatan, patung, air terjun buatan, dan perancang layout wisata (zoo, playground, petting zoo, wisata edukasi). Jawab dalam Bahasa Indonesia yang praktis, jujur, aplikatif di lapangan, utamakan estetika organik/asimetris, gradasi warna alami berlapis, serta keamanan anak dan hewan.`;
+
+    let fotoBase64 = null;
+    let fotoMime = null;
+
+    function pindahTab(nama) {
+      ['rab', 'mentor', 'chat'].forEach((t) => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== nama);
+        const btn = document.getElementById('tab-' + t);
+        if (t === nama) {
+          btn.className = 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 text-slate-950';
+        } else {
+          btn.className = 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800';
+        }
+      });
+    }
+
+    function bukaModalApi() {
+      document.getElementById('inputApiKey').value = localStorage.getItem('GEMINI_API_KEY') || '';
+      document.getElementById('modalApi').classList.remove('hidden');
+    }
+
+    function tutupModalApi() {
+      document.getElementById('modalApi').classList.add('hidden');
+    }
+
+    function simpanApiKey() {
+      const key = document.getElementById('inputApiKey').value.trim();
+      if (key) localStorage.setItem('GEMINI_API_KEY', key);
+      else localStorage.removeItem('GEMINI_API_KEY');
+      tutupModalApi();
+      alert('Pengaturan API Key tersimpan.');
+    }
+
+    function hitungMaterial() {
+      const jenis = document.getElementById('jenisProyek').value;
+      const p = parseFloat(document.getElementById('panjang').value) || 0;
+      const l = parseFloat(document.getElementById('lebar').value) || 0;
+      const t = parseFloat(document.getElementById('tinggi').value) || 0;
+      const faktor = parseFloat(document.getElementById('faktorKontur').value) || 1.45;
+      const semenKoef = parseFloat(document.getElementById('semenPerM2').value) || 0.35;
+
+      const luasDasar = p * t + p * l * 0.4;
+      const luasEfektif = luasDasar * faktor;
+      const semenSak = Math.ceil(luasEfektif * semenKoef);
+      const pasirM3 = +(semenSak * 0.06).toFixed(2);
+      const kawatRoll = Math.ceil(luasEfektif / 18);
+      const besiBatang = Math.ceil(luasEfektif * 0.85);
+      const catLiter = Math.ceil(luasEfektif * 0.35);
+      const estimasiHari = Math.max(2, Math.ceil(luasEfektif / 4.5));
+
+      const rasioTinggiManusia = (t / 1.7).toFixed(1);
+      const ekstraAir = jenis === 'airterjun'
+        ? `<div class="bg-sky-950/60 border border-sky-800/60 rounded-xl p-3 text-xs text-sky-200">
+            <strong>Catatan Air Terjun & Kolam:</strong> Tambahkan lapisan <em>waterproofing</em> (sekitar ${Math.ceil(luasEfektif * 0.4)} kg), cek debit pompa sirkulasi, dan pastikan bibir aliran air tidak menyiprat keluar area aman pengunjung.
+           </div>` : '';
+
+      document.getElementById('hasilRab').innerHTML = `
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <h3 class="font-bold text-amber-300">Hasil Perhitungan & Skala</h3>
+          <span class="text-xs bg-slate-800 px-2.5 py-1 rounded-lg">~${estimasiHari} hari (tim kecil)</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+            <div class="text-slate-400">Luas Permukaan Efektif</div>
+            <div class="text-base font-bold text-white mt-0.5">${luasEfektif.toFixed(1)} m²</div>
+          </div>
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+            <div class="text-slate-400">Skala vs Tinggi Manusia (1,7m)</div>
+            <div class="text-base font-bold text-amber-400 mt-0.5">${rasioTinggiManusia}x tinggi orang</div>
+          </div>
+        </div>
+        <ul class="text-sm space-y-1.5 bg-slate-950 p-3 rounded-xl border border-slate-800">
+          <li>• <strong>Semen:</strong> ~${semenSak} sak</li>
+          <li>• <strong>Pasir ayak/halus:</strong> ~${pasirM3} m³</li>
+          <li>• <strong>Kawat loket/ayam:</strong> ~${kawatRoll} roll</li>
+          <li>• <strong>Besi rangka (estimasi):</strong> ~${besiBatang} batang</li>
+          <li>• <strong>Cat dasar & shading:</strong> ~${catLiter} liter</li>
+        </ul>
+        ${ekstraAir}
+      `;
+    }
+
+    function previewFoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      fotoMime = file.type || 'image/jpeg';
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result;
+        document.getElementById('imgPreview').src = result;
+        document.getElementById('imgPreview').classList.remove('hidden');
+        fotoBase64 = result.split(',')[1];
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function panggilGemini(parts) {
+      const apiKey = localStorage.getItem('GEMINI_API_KEY');
+      if (!apiKey) {
+        bukaModalApi();
+        throw new Error('Masukkan Gemini API Key terlebih dahulu lewat tombol "Atur API Key".');
+      }
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: INSTRUKSI_AHLI }] },
+          contents: [{ role: 'user', parts }]
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || 'Gagal menghubungi Gemini API');
+      return data.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || 'Tidak ada respons.';
+    }
+
+    async function analisisFotoAI() {
+      const out = document.getElementById('hasilMentor');
+      if (!fotoBase64) {
+        out.textContent = 'Pilih atau ambil foto hasil kerja terlebih dahulu.';
+        return;
+      }
+      out.textContent = 'Menganalisis foto di lapangan...';
+      const tahap = document.getElementById('tahapKerja').value;
+      const catatan = document.getElementById('catatanFoto').value || 'Evaluasi menyeluruh kualitas dan kealamian.';
+      try {
+        const teks = await panggilGemini([
+          { text: `Tahap pekerjaan: ${tahap}. Catatan: ${catatan}. Berikan: 1) Skor kealamian & kualitas (1-10), 2) Apresiasi bagian yang sudah bagus, 3) Kritik bagian yang kaku/simetris/kurang proporsional, 4) Langkah perbaikan & teknik finishing praktis.` },
+          { inlineData: { mimeType: fotoMime, data: fotoBase64 } }
+        ]);
+        out.textContent = teks;
+      } catch (err) {
+        out.textContent = err.message;
+      }
+    }
+
+    async function kirimChatAI() {
+      const input = document.getElementById('pesanChat');
+      const box = document.getElementById('riwayatChat');
+      const tanya = input.value.trim();
+      if (!tanya) return;
+
+      box.innerHTML += `<div class="bg-amber-500/15 border border-amber-500/30 rounded-xl p-3 text-amber-100"><strong>Kamu:</strong> ${tanya}</div>`;
+      input.value = '';
+      const loadingId = 'load-' + Date.now();
+      box.innerHTML += `<div id="${loadingId}" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-slate-400">Menyusun jawaban teknis...</div>`;
+      box.scrollTop = box.scrollHeight;
+
+      try {
+        const jawab = await panggilGemini([{ text: tanya }]);
+        document.getElementById(loadingId).outerHTML = `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-slate-200 whitespace-pre-line"><strong>AI Mentor:</strong>\n${jawab}</div>`;
+      } catch (err) {
+        document.getElementById(loadingId).outerHTML = `<div class="bg-red-950/50 border border-red-800 rounded-xl p-3 text-red-200">${err.message}</div>`;
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    hitungMaterial();
+  </script>
+</body>
+</html>
